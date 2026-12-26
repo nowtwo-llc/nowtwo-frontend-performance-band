@@ -39,11 +39,15 @@ jobs:
           registry-url: https://registry.npmjs.org
           cache: npm
 
-      # setup-node ships npm 10.x, but trusted publishing needs >= 11.5.1.
-      - name: Upgrade npm
+      # setup-node ships npm 10.x, but trusted publishing needs >= 11.5.1. The newer npm goes into its own folder:
+      # the npm that comes with Node 22.22.2 breaks when it replaces itself (`npm install -g npm@latest`).
+      - name: Install a newer npm
         run: |
-          npm install -g npm@latest
-          npm --version
+          npm install --prefix "$RUNNER_TEMP/npm" --no-audit --no-fund npm@latest
+          echo "$RUNNER_TEMP/npm/node_modules/.bin" >> "$GITHUB_PATH"
+
+      - name: Check the npm version
+        run: npm --version
 
       - name: Install dependencies
         run: npm ci
